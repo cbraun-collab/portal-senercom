@@ -1,6 +1,6 @@
 // Portal SENERCOM: service worker mínimo, siempre red primero (lección 11).
 // No intercepta llamadas a Apps Script ni a otros dominios.
-const CACHE = 'portal-senercom-v3';
+const CACHE = 'portal-senercom-v4';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
