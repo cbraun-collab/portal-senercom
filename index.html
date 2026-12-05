@@ -160,7 +160,7 @@ const APPS = [
     url:'', estado:'proximo' },
   { area:'ingenieria', nombre:'Control RDI / EDI', ico:'RE', codigo:'PWA-COM-006',
     desc:'Requerimientos y entregas de información con doble firma por correo.',
-    url:GH+'control-rdi-edi/', estado:'uso', nota:'Pasará a Control de Obras' },
+    url:GH+'control-rdi-edi/', estado:'prueba', nota:'Probada; se integrará a Control de Obras' },
   { area:'ingenieria', nombre:'Explorador de Licitaciones', ico:'EL', codigo:'PWA-COM-002',
     desc:'Cada noche revisa licitaciones y compras ágiles de Magallanes y manda un correo con lo nuevo. Abre la planilla acumulada.',
     url:'https://docs.google.com/spreadsheets/d/1fzCy_FqgCvVBpuYLTPn1kFhSa0PEeiS_S5LsAfH4E88/edit', estado:'uso', nota:'Llega por correo cada noche' },
@@ -200,6 +200,9 @@ const APPS = [
   { area:'admin', nombre:'Saludos de Cumpleaños', ico:'SC', codigo:'PWA-RRH-002',
     desc:'Envía el saludo de cumpleaños cada mañana a las 07:58. Toma las fechas del archivo «Empleados» del mes que sube RRHH.',
     url:'', estado:'auto', nota:'Funciona sola, sin pantalla' },
+  { area:'admin', nombre:'Control de Asistencia Automático', ico:'GV', codigo:'',
+    desc:'Asistencia diaria desde GeoVictoria, informe diario a cada ingeniero y costo de mano de obra por obra.',
+    url:'', estado:'auto', nota:'Funciona sola, sin pantalla' },
 
   // ── Gerencia (acceso exclusivo de Carlos Braun)
   { area:'gerencia', nombre:'Gestión Integrada ISO', ico:'GI', codigo:'PWA-SGC-001 · DOC-SGC-003 / 006 / 007',
@@ -210,6 +213,12 @@ const APPS = [
   { area:'calidad', nombre:'No Conformidades y Hallazgos', ico:'NC', codigo:'PWA-SGC-002 · FOR-SGC-013',
     desc:'Oportunidades de mejora, hallazgos y no conformidades en terreno.',
     url:GH+'Oportunidades-No-conf-det-hallazgos-Obras/', estado:'uso', nota:'Pasará a Control de Obras' },
+  { area:'calidad', nombre:'Control de Entregas Mensuales', ico:'CE', codigo:'PWA-SGC-005',
+    desc:'Recuerda a cada responsable los documentos del mes y revisa que estén en su carpeta.',
+    url:'', estado:'prueba', nota:'Funciona sola, por correo' },
+  { area:'calidad', nombre:'Control Documental ISO', ico:'CI', codigo:'PWA-SGC-003 · FOR-SGC-005',
+    desc:'Revisa el sistema documental contra el listado maestro: ubicación, revisión, formato y retención.',
+    url:'', estado:'prueba', nota:'Falta la puesta en marcha' },
 ];
 
 const ESTADOS = {
