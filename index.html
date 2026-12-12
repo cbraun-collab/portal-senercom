@@ -99,6 +99,26 @@
   .estado{border-radius:12px;font-weight:600}
   .e-uso{background:#DCFCE7;color:#15803D} .e-blanca{background:#FEF3C7;color:#B45309} .e-prueba{background:#DBEAFE;color:#1D4ED8}
   .e-desarrollo{background:#EDE9FE;color:#6D28D9} .e-proximo{background:#E5E7EB;color:#4B5563} .e-auto{background:#E5E7EB;color:#374151}
+
+  /* ===== Tarjeta desplegable (12-12-2026): app → tipos → checklist / procedimiento ===== */
+  .app.desplegable{cursor:pointer}
+  .app.desplegable:hover{box-shadow:0 8px 20px rgba(0,0,0,.10)}
+  .app.abierta{grid-column:1/-1;cursor:default}
+  .ver{background:none;border:none;font:inherit;font-size:12px;color:var(--naranja);font-weight:600;cursor:pointer;padding:0}
+  .tipos{display:none;margin-top:4px;border-top:1px solid var(--borde);padding-top:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;align-items:start}
+  .app.abierta .tipos{display:grid}
+  .tipo{background:#F9FAFB;border-radius:10px;overflow:hidden}
+  .tipo-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;border:none;font:inherit;text-align:left;padding:10px 12px;cursor:pointer;color:var(--texto)}
+  .tipo-btn b{font-size:13.5px;font-weight:600;display:block}
+  .tipo-btn small{font-size:10.5px;color:var(--suave)}
+  .tipo-btn .flecha{color:var(--naranja);font-size:14px;transition:transform .15s}
+  .tipo.abierto .flecha{transform:rotate(90deg)}
+  .tipo-links{display:none;gap:6px;padding:0 12px 12px;flex-wrap:wrap}
+  .tipo.abierto .tipo-links{display:flex}
+  .tipo-links a{flex:1;min-width:120px;text-align:center;text-decoration:none;font-size:12.5px;font-weight:600;border-radius:999px;padding:8px 10px}
+  .lk-check{background:var(--naranja);color:#fff}
+  .lk-pro{background:#fff;color:var(--teal);border:1px solid var(--borde)}
+  .lk-pro small{display:block;font-weight:400;font-size:10px;color:var(--suave)}
 </style>
 </head>
 <body>
@@ -164,6 +184,20 @@ const APPS = [
   { area:'ingenieria', nombre:'Explorador de Licitaciones', ico:'EL', codigo:'PWA-COM-002',
     desc:'Cada noche revisa licitaciones y compras ágiles de Magallanes y manda un correo con lo nuevo. Abre la planilla acumulada.',
     url:'https://docs.google.com/spreadsheets/d/1fzCy_FqgCvVBpuYLTPn1kFhSa0PEeiS_S5LsAfH4E88/edit', estado:'uso', nota:'Llega por correo cada noche' },
+  // Desplegable (pedido de Carlos, 10-12-2026): tipos de mantenimiento → checklist (abre la app con ese FOR-TEC) y procedimiento.
+  // Si cambia la revisión de un PRO-TEC, el link del documento no cambia (hoja PROCEDIMIENTOS del registro de la app).
+  { area:'ingenieria', nombre:'Mantenimiento Técnico', ico:'MT', codigo:'PWA-TEC-001 · FOR-TEC-001 a 014 · FOR-TEC-038',
+    desc:'Checklist de mantenimiento en terreno, sin conexión: mediciones, fotos, termografías, firmas, etiqueta QR por equipo e informe consolidado.',
+    url:GH+'mantenimiento-tecnico/', estado:'prueba', nota:'Elige el tipo de mantenimiento',
+    tipos:[
+      { nombre:'Tableros eléctricos', form:'FOR-TEC-002', pro:'PRO-TEC-002', proUrl:'https://docs.google.com/document/d/1ISnap8MVJVGoim7tCEH-2tg9Z2NEnL_s/edit' },
+      { nombre:'Instalaciones eléctricas', form:'FOR-TEC-001', pro:'PRO-TEC-001', proUrl:'https://docs.google.com/document/d/1tO36OLOXq8I81S8uJNnU4-dp10oXqKRV/edit' },
+      { nombre:'Grupo generador', form:'FOR-TEC-003', pro:'PRO-TEC-003', proUrl:'https://docs.google.com/document/d/1YgGWeTAQ2q5ke8nVPcg0Fble8PiEHgJD/edit' },
+      { nombre:'Detección de incendios', form:'FOR-TEC-005', pro:'PRO-TEC-005', proUrl:'https://docs.google.com/document/d/1paMHTyYB7Qiuae5sET0I5TL9eQILHUjf/edit' },
+      { nombre:'CCTV', form:'FOR-TEC-006', pro:'PRO-TEC-006', proUrl:'https://docs.google.com/document/d/1EPSvY4hG2GAvhN-XsPz1dUI4CNvi5G-3/edit' },
+      { nombre:'Salas eléctricas', form:'FOR-TEC-008', pro:'PRO-TEC-001', proUrl:'https://docs.google.com/document/d/1tO36OLOXq8I81S8uJNnU4-dp10oXqKRV/edit' },
+      { nombre:'Malla de tierra (SPT)', form:'FOR-TEC-014', pro:'PRO-TEC-019', proUrl:'https://docs.google.com/document/d/1I9WhgcgM5xeQomPkByXAgmnC2JYVaM73/edit' },
+    ] },
 
   // ── Compras y Bodega
   { area:'compras', nombre:'Control Compras', ico:'CC', codigo:'PWA-ADQ-002',
@@ -238,7 +272,56 @@ function pintarFiltros(){
   f.querySelectorAll('.chip').forEach(b => b.onclick = () => { areaActiva = b.dataset.area; pintarFiltros(); pintar(); });
 }
 
-function tarjeta(a){
+// Tarjetas desplegables abiertas (por nombre de app) y tipo abierto dentro de cada una.
+const abiertas = new Set(), tipoAbierto = {};
+const textoTipos = a => (a.tipos||[]).map(t => t.nombre+' '+t.form+' '+t.pro).join(' ');
+
+function tarjetaDesplegable(a, q){
+  const e = ESTADOS[a.estado] || ESTADOS.prueba;
+  // Con búsqueda, se abre sola si coincide un tipo y se muestran solo esos tipos.
+  const tipos = q && norm(textoTipos(a)).includes(q) && !norm(a.nombre+' '+a.desc+' '+a.codigo).includes(q)
+    ? a.tipos.filter(t => norm(t.nombre+' '+t.form+' '+t.pro).includes(q)) : a.tipos;
+  const abierta = abiertas.has(a.nombre) || (q && tipos !== a.tipos);
+  const lista = tipos.map(t => {
+    const ab = tipoAbierto[a.nombre] === t.form || (q && tipos.length === 1);
+    return `<div class="tipo ${ab?'abierto':''}" data-form="${esc(t.form)}">
+      <button class="tipo-btn" type="button" aria-expanded="${ab}"><span><b>${esc(t.nombre)}</b><small class="mono">${esc(t.form)}</small></span><span class="flecha">›</span></button>
+      <div class="tipo-links">
+        <a class="lk-check" href="${esc(a.url+'?p='+encodeURIComponent(t.form))}" target="_blank" rel="noopener">Checklist →</a>
+        <a class="lk-pro" href="${esc(t.proUrl)}" target="_blank" rel="noopener">Procedimiento<small class="mono">${esc(t.pro)}</small></a>
+      </div></div>`;
+  }).join('');
+  return `<div class="app desplegable ${abierta?'abierta':''}" data-app="${esc(a.nombre)}">
+    <div class="app-top">
+      <div class="ico mono">${esc(a.ico)}</div>
+      <div><h3>${esc(a.nombre)}</h3>${a.codigo?`<div class="codigo mono">${esc(a.codigo)}</div>`:''}</div>
+    </div>
+    <p class="desc">${esc(a.desc)}</p>
+    ${a.nota && !abierta?`<p class="nota">${esc(a.nota)}</p>`:''}
+    <div class="pie"><span class="estado ${e.c}">${e.t}</span><span>
+      ${abierta?`<a class="ir" href="${esc(a.url)}" target="_blank" rel="noopener" style="text-decoration:none;margin-right:12px">Abrir app →</a>`:''}
+      <button class="ver" type="button" aria-expanded="${abierta}">${abierta?'Cerrar ▲':`Ver ${a.tipos.length} tipos ▼`}</button></span></div>
+    <div class="tipos">${lista}</div>
+  </div>`;
+}
+
+function activarDesplegables(){
+  document.querySelectorAll('.app.desplegable').forEach(card => {
+    const nom = card.dataset.app;
+    card.addEventListener('click', ev => {
+      if (ev.target.closest('a')) return;                       // los links abren normal
+      const t = ev.target.closest('.tipo');
+      if (t) { tipoAbierto[nom] = tipoAbierto[nom] === t.dataset.form ? '' : t.dataset.form; abiertas.add(nom); pintar(); return; }
+      const abierta = card.classList.contains('abierta');
+      if (abierta && !ev.target.closest('.ver')) return;        // abierta: solo «Cerrar» la cierra
+      if (abierta) { abiertas.delete(nom); tipoAbierto[nom] = ''; } else abiertas.add(nom);
+      pintar();
+    });
+  });
+}
+
+function tarjeta(a, q){
+  if (a.tipos) return tarjetaDesplegable(a, q);
   const e = ESTADOS[a.estado] || ESTADOS.prueba;
   const cuerpo = `
     <div class="app-top">
@@ -259,13 +342,14 @@ function pintar(){
   let html = '', total = 0;
   AREAS.filter(ar => areaActiva==='todas' || ar.id===areaActiva).forEach(ar => {
     const lista = APPS.filter(a => a.area===ar.id &&
-      (!q || norm(a.nombre+' '+a.desc+' '+a.codigo+' '+ar.nombre).includes(q)));
+      (!q || norm(a.nombre+' '+a.desc+' '+a.codigo+' '+ar.nombre+' '+textoTipos(a)).includes(q)));
     if (!lista.length) return;
     total += lista.length;
     html += `<section class="area ${ar.privada?'privada':''}"><div class="area-tit"><i class="dot"></i><h2>${ar.privada?'🔒 ':''}${esc(ar.nombre)}</h2><span>${esc(ar.sub)}</span>${ar.privada?`<em class="solo">${esc(ar.privada)}</em>`:''}</div>
-      <div class="grilla">${lista.map(tarjeta).join('')}</div></section>`;
+      <div class="grilla">${lista.map(a => tarjeta(a, q)).join('')}</div></section>`;
   });
   cont.innerHTML = html || '<p class="vacio">No hay aplicaciones que coincidan con la búsqueda.</p>';
+  activarDesplegables();
   const enUso = APPS.filter(a => a.estado==='uso').length;
   document.getElementById('resumen').textContent = `${APPS.length} aplicaciones · ${enUso} en uso`;
 }
