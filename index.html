@@ -99,6 +99,7 @@
   .estado{border-radius:12px;font-weight:600}
   .e-uso{background:#DCFCE7;color:#15803D} .e-blanca{background:#FEF3C7;color:#B45309} .e-prueba{background:#DBEAFE;color:#1D4ED8}
   .e-desarrollo{background:#EDE9FE;color:#6D28D9} .e-proximo{background:#E5E7EB;color:#4B5563} .e-auto{background:#E5E7EB;color:#374151}
+  .e-practica{background:#FDE3D8;color:#CF4520}
 
   /* ===== Tarjeta desplegable (12-12-2026): app → tipos → checklist / procedimiento ===== */
   .app.desplegable{cursor:pointer}
@@ -156,7 +157,8 @@
    CATÁLOGO DE APLICACIONES
    Única lista del portal. Para agregar o mover una app se edita solo aquí.
    Debe coincidir con MAPA.md (SISTEMAS SENERCOM (RESTRINGIDO)).
-   estado: uso | blanca | prueba | desarrollo | proximo | auto
+   estado: uso | blanca | prueba | practica | desarrollo | proximo | auto
+   practica = versión de práctica de una app (planillas de prueba, no toca lo real)
    ===================================================================== */
 const GH = 'https://cbraun-collab.github.io/';
 
@@ -209,6 +211,16 @@ const APPS = [
   { area:'compras', nombre:'Entrega de EPP', ico:'EP', codigo:'PWA-SSO-003',
     desc:'Entrega de EPP como salida de bodega. El registro firmado queda en Prevención, por trabajador.',
     url:GH+'entrega-epp/', estado:'prueba' },
+  // Versiones de práctica (Carlos, 17-12-2026): para aprender y probar con datos de prueba; no tocan lo real.
+  { area:'compras', nombre:'Control Compras (práctica)', ico:'CC', codigo:'PWA-ADQ-002 · versión de práctica',
+    desc:'Para practicar el recorrido completo: requisición, revisión de bodega, cotización, OC, recepción, entrega en obra y guías de despacho.',
+    url:GH+'control-compras/pruebas.html', estado:'practica', nota:'Datos de práctica: no afecta lo real' },
+  { area:'compras', nombre:'Inventario Bodega (práctica)', ico:'IB', codigo:'versión de práctica',
+    desc:'Para practicar conteo por QR y foto, ubicar artículos por repisa y nivel, recepciones y devoluciones.',
+    url:GH+'inventario-bodega/prueba.html', estado:'practica', nota:'Datos de práctica: no afecta lo real' },
+  { area:'compras', nombre:'Entrega de EPP (práctica)', ico:'EP', codigo:'PWA-SSO-003 · versión de práctica',
+    desc:'Para practicar una entrega de EPP con firma; descuenta de la bodega de práctica.',
+    url:GH+'entrega-epp/prueba.html', estado:'practica', nota:'Datos de práctica: no afecta lo real' },
 
   // ── Prevención
   { area:'prevencion', nombre:'Charla Diaria', ico:'CD', codigo:'PWA-SSO-002 · FOR-RRH-015',
@@ -259,7 +271,7 @@ const APPS = [
 ];
 
 const ESTADOS = {
-  uso:{t:'En uso',c:'e-uso'}, blanca:{t:'Marcha blanca',c:'e-blanca'}, prueba:{t:'En prueba',c:'e-prueba'},
+  uso:{t:'En uso',c:'e-uso'}, blanca:{t:'Marcha blanca',c:'e-blanca'}, prueba:{t:'En prueba',c:'e-prueba'}, practica:{t:'Práctica',c:'e-practica'},
   desarrollo:{t:'En desarrollo',c:'e-desarrollo'}, proximo:{t:'Próximamente',c:'e-proximo'}, auto:{t:'Automática',c:'e-auto'}
 };
 
